@@ -1,13 +1,14 @@
 #include <iostream>
 #include <iomanip>
 #include <thread>
+#include <cctype>
 #include <chrono>
 using namespace std;
 
 struct Akun {
     string nama;
     string npm;
-    char kelas;
+    string kelas;
     string password;
 };
 struct Ruangan {
@@ -19,6 +20,13 @@ struct Ruangan {
 void garis() {
     cout << "========================================" << endl;
 }
+bool hanyaAngka(string teks) {
+    if (teks.empty()) return false;
+    for (char c : teks) {
+        if(!isdigit(c)) return false;
+    }
+    return true;
+}
 
 bool sudahBooking(Ruangan daftar[], int jumlahRuang, string npmUser) {
     for (int i = 0; i < jumlahRuang; i++) {
@@ -28,12 +36,30 @@ bool sudahBooking(Ruangan daftar[], int jumlahRuang, string npmUser) {
     }
     return false;
 }
+bool sudahDaftar(Akun daftar[], int jumlahAkun, string npmAkun) {
+    for (int i = 0; i < jumlahAkun; i++) {
+        if (daftar[i].npm == npmAkun) {
+            return true;
+        }
+    }
+    return false;
+}
+bool inputKosong(string teks) {
+    for (char c : teks) {
+        if (!isspace(c)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+
 //Bismillah 
 //No error
 int main () {
     Akun daftarAkun[50];
-    int totalAkun = 3;
-    int menuAwal;
+    int totalAkun = 4;
+    int menuAwal, menuKu;
     string inputNpm, inputPass;
 
 
@@ -53,10 +79,10 @@ int main () {
         {"Kelas 2.6", "Kosong", "Kosong", "Kosong"}
     };
 
-    daftarAkun[0] = {"Amir", "2671020018", 'D', "1234"};
-    daftarAkun[1] = {"Aldi", "2671020146", 'D', "1234"};
-    daftarAkun[2] = {"Kaila", "2671020110", 'D', "1234"};
-    daftarAkun[3] = {"Dede", "2671020018", 'D', "1234"};
+    daftarAkun[0] = {"Amir", "2671020018", "1D", "1234"};
+    daftarAkun[1] = {"Aldi", "2671020146", "null", "1234"};
+    daftarAkun[2] = {"Kaila", "2671020110", "null", "1234"};
+    daftarAkun[3] = {"Dede", "2671020018", "null", "1234"};
     string daftarMenu[3] = {"Login", "Daftar", "Exit"};
 
 
@@ -124,64 +150,126 @@ int main () {
                         }
                         switch (menuDash) {
                             case 1:
-                            int menuKu;
-                            system("cls");
-                            cout << string(48, '=') << endl;
-                            cout << setw(31) << "MENU BOOKING" << right << endl;
-                            cout << string(48, '=') << endl;
-                            cout << "1. Cek Ruangan" << endl;
-                            cout << "2. Booking Ruang" << endl;
-                            cout << "3. Exit" << endl;
-                            cout << string(48, '=') << endl;
-                            cout << "Pilih menu [1 - 3]: "; 
-                            cin >> menuKu;
-                            if (menuKu == 1) {
+                            cin.ignore(1000, '\n');
+                            do {
+                                bool valid = false;
+                                string inputMenu;
                                 system("cls");
-                                cout << string(76, '=') << endl;
-                                cout << setw(43) << "CEK RUANGAN" << right << endl;
-                                cout << string(76, '=') << endl;
-                                cout << left << setw(4) << "NO" << setw(18) << "RUANG" << setw(12) << "STATUS" << setw(22) << "NAMA PEMINJAM" << setw(15) << "NPM" << endl;
-                                cout << string(76, '=') << endl;
-                                for (int i = 0; i < 13; i++) {
-                                    cout << left << setw(4) << i + 1 << setw(18) << daftarRuangan[i].namaRuangan << setw(12) << daftarRuangan[i].status << setw(22) << daftarRuangan[i].namaPeminjam << setw(15) << daftarRuangan[i].NPM << endl;
-                                }
-                                cout << string(76, '=') << endl;
-                                cout << "Enter to exit...";
-                                cin.ignore();
-                                cin.get();
-                            } else if (menuKu == 2) {
-                                if (sudahBooking(daftarRuangan, 13, daftarAkun[indexLogin].npm)) {
-                                    cout << "\nAnda sudah mem-booking runagan!! Satu akun hanya bisa mem-booking satu ruangan" << endl;
-                                    this_thread::sleep_for(chrono::seconds(3));
-                                } else { 
-                                    int menuBook;
+                                cout << string(48, '=') << endl;
+                                cout << setw(30) << "MENU BOOKING" << right << endl;
+                                cout << string(48, '=') << endl;
+                                cout << "1. Cek Ruangan" << endl;
+                                cout << "2. Booking Ruang" << endl;
+                                cout << "3. Cancel Booking" << endl;
+                                cout << "4. Exit" << endl;
+                                cout << string(48, '=') << endl;
+                                do {
+                                    cout << "Pilih menu [1 - 3]: "; 
+                                    getline(cin, inputMenu);
+                                    if (!hanyaAngka(inputMenu)) {
+                                        cout << "Input tidak boleh kosong!!" << endl;
+                                    } else {
+                                        menuKu = stoi(inputMenu);
+                                        if (menuKu < 1 || menuKu > 4) {
+                                            cout << "Pilihan hnaya 1 sampai 3!" << endl;
+                                        } else {
+                                            valid = true;
+                                        }
+                                    }
+                                } while (!valid);
+                                if (menuKu == 1) {
+                                    system("cls");
                                     cout << string(76, '=') << endl;
-                                    cout << setw(44) << "BOOKING RUANG" << right << endl;
+                                    cout << setw(42) << "CEK RUANGAN" << right << endl;
                                     cout << string(76, '=') << endl;
                                     cout << left << setw(4) << "NO" << setw(18) << "RUANG" << setw(12) << "STATUS" << setw(22) << "NAMA PEMINJAM" << setw(15) << "NPM" << endl;
                                     cout << string(76, '=') << endl;
                                     for (int i = 0; i < 13; i++) {
                                         cout << left << setw(4) << i + 1 << setw(18) << daftarRuangan[i].namaRuangan << setw(12) << daftarRuangan[i].status << setw(22) << daftarRuangan[i].namaPeminjam << setw(15) << daftarRuangan[i].NPM << endl;
                                     }
-                                    cout << "14. Exit" << endl;
                                     cout << string(76, '=') << endl;
-                                    cout << "Pilih menu [1 - 14]: ";
-                                    cin >> menuBook;
-                                    if (menuBook >= 1 && menuBook <= 13) {
-                                        cout << "Memilih Ruang: " << daftarRuangan[menuBook - 1].namaRuangan << endl;
-                                        cout << "Cek Status Ruangan... " << daftarRuangan[menuBook - 1].status;
-                                        if (daftarRuangan[menuBook - 1].status == "Kosong") {
-                                            system("cls");
-                                            daftarRuangan[menuBook - 1].namaPeminjam = daftarAkun[indexLogin].nama;
-                                            daftarRuangan[menuBook - 1].status = "Terpakai";
-                                            daftarRuangan[menuBook - 1].NPM = daftarAkun[indexLogin].npm;
-                                            cout << "Booking berhasil atas nama " << daftarAkun[indexLogin].nama << "!" << endl;
+                                    cout << "Enter to exit...";
+                                    cin.get();
+                                } else if (menuKu == 2) {
+                                    if (sudahBooking(daftarRuangan, 13, daftarAkun[indexLogin].npm)) {
+                                        cout << "\nAnda sudah mem-booking runagan!! Satu akun hanya bisa mem-booking satu ruangan" << endl;
+                                        this_thread::sleep_for(chrono::seconds(3));
+                                    } else { 
+                                        int menuBook;
+                                        cout << string(76, '=') << endl;
+                                        cout << setw(44) << "BOOKING RUANG" << right << endl;
+                                        cout << string(76, '=') << endl;
+                                        cout << left << setw(4) << "NO" << setw(18) << "RUANG" << setw(12) << "STATUS" << setw(22) << "NAMA PEMINJAM" << setw(15) << "NPM" << endl;
+                                        cout << string(76, '=') << endl;
+                                        for (int i = 0; i < 13; i++) {
+                                            cout << left << setw(4) << i + 1 << setw(18) << daftarRuangan[i].namaRuangan << setw(12) << daftarRuangan[i].status << setw(22) << daftarRuangan[i].namaPeminjam << setw(15) << daftarRuangan[i].NPM << endl;
+                                        }
+                                        cout << "14. Exit" << endl;
+                                        cout << string(76, '=') << endl;
+                                        cout << "Pilih menu [1 - 14]: ";
+                                        cin >> menuBook;
+                                        cin.ignore(1000, '\n');
+                                        if (menuBook >= 1 && menuBook <= 13) {
+                                            cout << "Memilih Ruang: " << daftarRuangan[menuBook - 1].namaRuangan << endl;
+                                            cout << "Cek Status Ruangan...";
                                             this_thread::sleep_for(chrono::seconds(2));
+                                            cout << "(" << daftarRuangan[menuBook - 1].status << ")" << endl;
+                                            this_thread::sleep_for(chrono::seconds(2));
+                                            if (daftarRuangan[menuBook - 1].status == "Kosong") {
+                                                system("cls");
+                                                daftarRuangan[menuBook - 1].namaPeminjam = daftarAkun[indexLogin].nama;
+                                                daftarRuangan[menuBook - 1].status = "Terpakai";
+                                                daftarRuangan[menuBook - 1].NPM = daftarAkun[indexLogin].npm;
+                                                cout << "Proses Booking..." << endl;
+                                                this_thread::sleep_for(chrono::seconds(3));
+                                                cout << "Booking berhasil atas nama " << daftarAkun[indexLogin].nama << "!" << endl;
+                                                this_thread::sleep_for(chrono::seconds(2));
+                                            }
                                         }
                                     }
+                                } else if (menuKu == 3) {
+                                    system("cls");
+                                    char nextT;
+                                    int indexRuang = -1;
+
+                                    cout << string(48, '=') << endl;
+                                    cout << setw(30) << "MENU BOOKING" << right << endl;
+                                    cout << string(48, '=') << endl;
+
+                                    for (int i = 0; i < 13; i++) {
+                                        if (daftarRuangan[i].NPM == daftarAkun[indexLogin].npm) {
+                                            indexRuang = i;
+                                            break;
+                                        }
+                                    }
+                                    if (indexRuang == -1) {
+                                        cout << "Anda belum mem-booking ruaangan manapun" << endl;
+                                        this_thread::sleep_for(chrono::seconds(2));
+                                    } else {
+                                        cout << "Kelas          : " << daftarRuangan[indexRuang].namaRuangan << endl;
+                                        cout << "Nama Peminjam  : " << daftarRuangan[indexRuang].namaPeminjam << endl;
+                                        cout << "NPM            : " << daftarRuangan[indexRuang].NPM << endl;
+                                        cout << string(48, '-') << endl;
+                                        cout << "Confirm cencel ruangan? (y/n): ";
+                                        cin >> nextT;
+                                        cin.ignore(1000, '\n');
+
+                                        if (nextT == 'y' || nextT == 'Y') {
+                                            daftarRuangan[indexRuang].namaPeminjam = "Kosong";
+                                            daftarRuangan[indexRuang].status = "Kosong";
+                                            daftarRuangan[indexRuang].NPM = "Kosong";
+                                            cout << "Booking ruangan berhasil di batalkan.." << endl;
+                                            this_thread::sleep_for(chrono::seconds(2));
+                                        } else if (nextT == 'n' || nextT == 'N') {
+                                            cout << "Pembatalan berhasil di batalkan.." << endl;
+                                            this_thread::sleep_for(chrono::seconds(2));
+                                        } else {
+                                            cout << "Input tidak valid (pilih y / n)." << endl;
+                                        }
+                                    }
+                                    
                                 }
-                            break;
-                            }
+                            } while (menuKu != 4);
                         }
 
 
@@ -198,15 +286,26 @@ int main () {
             system("cls");
             cin.ignore(1000, '\n');
             cout << string(48, '=') << endl;
-            cout << setw(29) << "MENU LOGIN" << right << endl;
+            cout << setw(30) << "MENU DAFTAR" << right << endl;
             cout << string(48, '=') << endl;
-            cout << "NAMA       : ";
-            getline(cin, daftarAkun[totalAkun].nama);
-            cout << "NPM        : ";
-            getline(cin, daftarAkun[totalAkun].npm);
+            do {
+                cout << "NAMA       : ";
+                getline(cin, daftarAkun[totalAkun].nama);
+                if (inputKosong(daftarAkun[totalAkun].nama)) {
+                    cout << "Nama tidak boleh kosong atau spasi" << endl;
+                }
+            } while (inputKosong(daftarAkun[totalAkun].nama));
+            do {
+                cout << "NPM        : ";
+                getline(cin, daftarAkun[totalAkun].npm);
+                if (!hanyaAngka(daftarAkun[totalAkun].npm)) {
+                    cout << "NPM harus bupa angka dan dilarang spasi/kosng" << endl;
+                } else if (sudahDaftar(daftarAkun, totalAkun, daftarAkun[totalAkun].npm)) {
+                    cout << "NPM sudah terdaftar, gunakan NPM lain!" << endl;
+                }
+            } while (!hanyaAngka(daftarAkun[totalAkun].npm) || sudahDaftar(daftarAkun, totalAkun, daftarAkun[totalAkun].npm));
             cout << "KELAS      : ";
-            cin >> daftarAkun[totalAkun].kelas;
-            cin.ignore();
+            getline(cin, daftarAkun[totalAkun].kelas);
             cout << "PASSWORD   : ";
             getline(cin, daftarAkun[totalAkun].password);
             totalAkun++;
@@ -214,6 +313,7 @@ int main () {
             default: {
                 cout << "Menu Tidak ada..." << endl;
                 this_thread::sleep_for(chrono::seconds(2));
+                break;
             }
             case 3:
             system("cls");
