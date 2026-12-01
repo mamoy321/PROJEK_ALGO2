@@ -266,7 +266,7 @@ int main () {
                                         cout << "Nama Peminjam  : " << daftarRuangan[indexRuang].namaPeminjam << endl;
                                         cout << "NPM            : " << daftarRuangan[indexRuang].NPM << endl;
                                         cout << string(48, '-') << endl;
-                                        cout << "Confirm cencel ruangan? (y/n): ";
+                                        cout << "Konfirmasi cencel ruangan? (y/n): ";
                                         cin >> nextT;
                                         cin.ignore(1000, '\n');
 
